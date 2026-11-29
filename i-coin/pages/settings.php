@@ -39,6 +39,7 @@ if (isset($_SESSION['id'])) {
                 <input type="checkbox" id="displayBalance" <?= $displayBalance ? 'checked' : '' ?>>
                 <label for="displayBalance">Показывать свой баланс всем?</label>
             </div>
+            <br>
             <div id="delegate">
                 <h2>Имеют доступ к вашим средствам:</h2>
                 <? $users = getUsers($pdo);

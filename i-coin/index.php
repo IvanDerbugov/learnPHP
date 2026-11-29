@@ -67,26 +67,27 @@ if (isset($_SESSION['id'])) {
         <? } ?>
         <br><br>
 
-        <? if (isset($_SESSION['id'])) { ?>
-        <h3>Получить деньги</h3>
-        <form id="form-get-money">
-            <? // TODO: если $haveAccessTo пустой, не показывать этот блок (подпись «От» и select) ?>
-            <div class="flex" style="justify-content: start;">
-                <p>От:</p>
-                <? $haveAccessTo = delegatedWho($pdo); ?>
-                <select name="getMoneyFrom">
-                    <? foreach ($haveAccessTo as $user) {
-                        echo "<option value='{$user['owner_id']}'>{$user['owner']}-{$user['owner_id']}</option>";
-                    } ?>
-                </select>
-            </div>
-            <div class="flex" style="justify-content: start;">
-                <label for="sum">Сколько $:</label>
-                <input type="number" name="sumTransfer" placeholder="3" value="5">
-            </div>
-            <button type="submit" style="color: blue">Получить</button>
-            </form>
-        <? } ?>
+        <? if (isset($_SESSION['id'])) {
+            $haveAccessTo = delegatedWho($pdo);
+            if ($haveAccessTo) { ?>
+                <h3>Получить деньги</h3>
+                <form id="form-get-money">
+                    <div class="flex" style="justify-content: start;">
+                        <p>От:</p>
+                        <select name="getMoneyFrom">
+                            <? foreach ($haveAccessTo as $user) {
+                                echo "<option value='{$user['owner_id']}'>{$user['owner']}-{$user['owner_id']}</option>";
+                            } ?>
+                        </select>
+                    </div>
+                    <div class="flex" style="justify-content: start;">
+                        <label for="sum">Сколько $:</label>
+                        <input type="number" name="sumTransfer" placeholder="3" value="5">
+                    </div>
+                    <button type="submit" style="color: blue">Получить</button>
+                </form>
+            <? }
+        } ?>
     </main>
 
     <? include $_SERVER['DOCUMENT_ROOT'] . "/learn-php/i-coin/partial/modals-acc.html"; ?>

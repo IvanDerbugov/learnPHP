@@ -1,2 +1,13 @@
 # разумеется такое не комититься на реале
+
+# get cookies
 curl.exe -c i-coin/tests/cookies.txt -X POST "https://derbugov.ru/learn-php/i-coin/service/sign-in.php" -d "email=i.eee@gmail.com" -d "password=123"
+
+#get html
+curl.exe -b i-coin/tests/cookies.txt "https://derbugov.ru/learn-php/i-coin/index.php"
+
+#get money
+curl.exe -b i-coin/tests/cookies.txt -X POST "https://derbugov.ru/learn-php/i-coin/service/methodsMoney/getMoney.php" -d "getMoneyFrom=38" -d "sumTransfer=1"
+
+#write access
+curl.exe -b i-coin/tests/cookies.txt -X POST "https://derbugov.ru/learn-php/i-coin/service/delegate.php" -d "name=33"

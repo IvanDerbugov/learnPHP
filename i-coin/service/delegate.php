@@ -32,8 +32,8 @@ if (isset($_POST['name']) && $_POST['name'] !== '') {
             echo json_encode(['ok' => true]);
         }
     } catch (PDOException $error) {
-        echo json_encode(['ok' => false]);
+        echo json_encode(['ok' => false, 'message' => $error]);
     }
 } else {
-    echo json_encode(['ok' => false]);
+    echo json_encode(['ok' => false, 'message' => 'bad data']);
 }
