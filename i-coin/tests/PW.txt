@@ -1,0 +1,2 @@
+# разумеется такое не комититься на реале
+curl.exe -c i-coin/tests/cookies.txt -X POST "https://derbugov.ru/learn-php/i-coin/service/sign-in.php" -d "email=i.eee@gmail.com" -d "password=123"

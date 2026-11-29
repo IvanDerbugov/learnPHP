@@ -35,10 +35,19 @@ btnLogin?.addEventListener("click", () => {
 
 btnModalClose.addEventListener("click", () => hideModal());
 
-modal.addEventListener("click", (e) => {
-  if (e.target === modal) {
+// click на #modal приходит и когда выделение началось внутри окна,
+// а кнопку отпустили уже на фоне: цель клика — общий родитель.
+let backdropPressed = false;
+
+modal.addEventListener("mousedown", (e) => {
+  backdropPressed = e.target === modal;
+});
+
+modal.addEventListener("mouseup", (e) => {
+  if (backdropPressed && e.target === modal) {
     hideModal();
   }
+  backdropPressed = false;
 });
 
 function hideBtnsCreateAcc() {

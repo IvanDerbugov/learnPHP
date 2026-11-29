@@ -67,8 +67,10 @@ if (isset($_SESSION['id'])) {
         <? } ?>
         <br><br>
 
+        <? if (isset($_SESSION['id'])) { ?>
         <h3>Получить деньги</h3>
         <form id="form-get-money">
+            <? // TODO: если $haveAccessTo пустой, не показывать этот блок (подпись «От» и select) ?>
             <div class="flex" style="justify-content: start;">
                 <p>От:</p>
                 <? $haveAccessTo = delegatedWho($pdo); ?>
@@ -83,7 +85,8 @@ if (isset($_SESSION['id'])) {
                 <input type="number" name="sumTransfer" placeholder="3" value="5">
             </div>
             <button type="submit" style="color: blue">Получить</button>
-        </form>
+            </form>
+        <? } ?>
     </main>
 
     <? include $_SERVER['DOCUMENT_ROOT'] . "/learn-php/i-coin/partial/modals-acc.html"; ?>
