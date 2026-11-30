@@ -23,7 +23,6 @@ const formGetMoney = document.getElementById("form-get-money");
 formGetMoney.addEventListener("submit", (e) => {
     e.preventDefault();
     const data = new FormData(formGetMoney);
-    console.log('data: ', data)
     fetch("/learn-php/i-coin/service/methodsMoney/getMoney.php", {
         method: "POST",
         body: data

@@ -93,7 +93,9 @@ if (isset($_SESSION['id'])) {
     <? include $_SERVER['DOCUMENT_ROOT'] . "/learn-php/i-coin/partial/modals-acc.html"; ?>
     <script src="/learn-php/i-coin/scripts/script.js"></script>
     <script src="/learn-php/i-coin/scripts/modal.js"></script>
-    <script src="/learn-php/i-coin/scripts/sendGetMoney.js"></script>
+    <? if (isset($_SESSION['id'])) { ?>
+        <script src="/learn-php/i-coin/scripts/sendGetMoney.js"></script>
+    <? } ?>
 </body>
 
 </html>

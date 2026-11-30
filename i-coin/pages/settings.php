@@ -40,6 +40,7 @@ if (isset($_SESSION['id'])) {
                 <label for="displayBalance">Показывать свой баланс всем?</label>
             </div>
             <br>
+
             <div id="delegate">
                 <h2>Имеют доступ к вашим средствам:</h2>
                 <? $users = getUsers($pdo);
@@ -47,21 +48,41 @@ if (isset($_SESSION['id'])) {
                 foreach ($users as $user) {
                     if ($_SESSION['id'] == $user['id']) {
                         continue;
-                    }?>
+                    } ?>
                     <div class="flex" style="justify-content: start">
-                        <input name="<?=$user['id']?>" id="<?=$user['id'] ?>" <?= in_array($user['id'], $usersDelegate) ? 'checked' : ''?> type="checkbox">
-                        <label for="<?=$user['id']?>">
-                            <?= $user['owner'] . '-' . $user['id']?>
+                        <input name="<?= $user['id'] ?>" id="<?= $user['id'] ?>" <?= in_array($user['id'], $usersDelegate) ? 'checked' : '' ?> type="checkbox">
+                        <label for="<?= $user['id'] ?>">
+                            <?= $user['owner'] . '-' . $user['id'] ?>
                         </label>
                     </div>
-                <?}; ?>
+                <? }
+                ; ?>
             </div>
+            <br>
+
+            <form id="changePassword">
+                <div>
+                    <label for="oldPassword">Старый пароль</label>
+                    <input type="password" name="oldPassword" id="oldPassword" required>
+                </div>
+                <div>
+                    <label for="newPassword">Новый пароль</label>
+                    <input type="password" name="newPassword" id="newPassword" required>
+                </div>
+                <div>
+                    <label for="checkNewPassword">Повторить новый пароль</label>
+                    <input type="password" name="checkNewPassword" id="checkNewPassword" required>
+                </div>
+                <button type="submit" style="background: greenyellow;">Сменить</button>
+            </form>
         <? } ?>
     </main>
     <? include $_SERVER['DOCUMENT_ROOT'] . "/learn-php/i-coin/partial/modals-acc.html"; ?>
     <script src="/learn-php/i-coin/scripts/script.js"></script>
     <script src="/learn-php/i-coin/scripts/modal.js"></script>
-    <script src="/learn-php/i-coin/scripts/settings.js"></script>
+    <? if (isset($_SESSION['id'])) { ?>
+        <script src="/learn-php/i-coin/scripts/settings.js"></script>
+    <? } ?>
 </body>
 
 </html>

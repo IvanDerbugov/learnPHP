@@ -21,6 +21,7 @@ if (
         'ok' => false,
         'message' => 'недостаточно данных'
     ]);
+    exit;
 }
 
 $sql =
@@ -36,7 +37,7 @@ if (!$account || !password_verify($password, $account['password'])) {
         'ok' => false,
         'message' => 'Неверная почта или пароль'
     ]);
-    return;
+    exit;
 }
 
 echo json_encode([

@@ -33,22 +33,47 @@ displayBalance.addEventListener("change", (e) => {
 });
 
 const delegate = document.getElementById('delegate');
-delegate.addEventListener("click", (e) =>{
+delegate.addEventListener("click", (e) => {
   const tag = e.target.tagName;
   if (tag == 'INPUT') {
     fetch("/learn-php/i-coin/service/delegate.php", {
       method: "POST",
-      body: new URLSearchParams({name: e.target.name})
+      body: new URLSearchParams({ name: e.target.name })
     })
+      .then((response) => response.json())
+      .then((result) => {
+        let message;
+        if (result.ok) {
+          message = "успешно изменено";
+        } else {
+          message = "не удоалось изменить";
+        }
+        showToast(result.ok, message);
+      })
+  }
+})
+
+const changePassword = document.getElementById('changePassword');
+changePassword.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (
+    document.getElementById("newPassword").value !==
+    document.getElementById("checkNewPassword").value
+  ) {
+    alert('пароли не совпадают js');
+    return;
+  }
+  const data = new FormData(changePassword);
+  fetch("/learn-php/i-coin/service/changePassword.php", {
+    method: "POST",
+    body: data
+  })
     .then((response) => response.json())
     .then((result) => {
-      let message;
       if (result.ok) {
-        message = "успешно изменено";
-      } else {
-        message = "не удоалось изменить";
+        alert('Пароль успешно изменён');
+      } else if (!result.ok) {
+        alert(`Пароль не изменён, ${result.message}`);
       }
-      showToast(result.ok, message);
     })
-  }
 })
