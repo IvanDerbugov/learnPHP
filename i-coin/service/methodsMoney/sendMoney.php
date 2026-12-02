@@ -34,28 +34,4 @@ if (
     echo json_encode(['ok' => 'false', 'message' => 'сумма отправки - херь']);
     exit;
 }
-;
-if ($money >= $sumTransfer) {
-    try {
-        $pdo->beginTransaction();
-        $sql = 'UPDATE accounts
-                SET money = money - :sumTransfer
-                WHERE id = :id';
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute(['sumTransfer' => $sumTransfer, 'id' => $_SESSION['id']]);
-
-        $sql = 'UPDATE accounts
-                SET money = money + :sumTransfer
-                WHERE id = :id';
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute(['sumTransfer' => $sumTransfer, 'id' => $recipientTransferId]);
-        $pdo->commit();
-        echo json_encode(['ok' => true]);
-    } catch (PDOException $error) {
-        $pdo->rollBack();
-        echo json_encode(['ok' => false, 'message' => $error], JSON_UNESCAPED_UNICODE);
-    }
-} else {
-    echo json_encode(['ok' => false]);
-}
 ?>

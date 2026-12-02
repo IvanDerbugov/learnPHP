@@ -29,25 +29,34 @@ class Account
         return 'Дата: ' . date('H:i:s Y-m-d');
     }
 
-    public function sendMoney ($recipient, $sum) {
-        if ($this->money <= $sum) {
-            echo "На Вашем аккаунте ({$this->owner}) недостаточно средств для перевода. Необходимо: {$sum}, доступно: {$this->printMoney()}. Пополните счёт." . "<br/>";
-            return;
-        } 
-        $this->money -= $sum;
-        $recipient->money += $sum;
-        $dateNow = $this->getDateNow();
-        $bankName = self::$bankName;
-        echo "<pre>";
-        echo <<<TEXT
-        Отправлено {$sum}\$
-        С аккаунта "{$this->owner}"
-        На аккаунт "{$recipient->owner}"
-        Остаток: {$this->printMoney()}
-        $dateNow
-        $bankName
-        TEXT;
-        echo "</pre>";
+    public function getBalance (PDO $pdo, int $id) {
+        return 
+    }
+
+    public function send (PDO $pdo, int $fromId, int $toId, int $sum): array {
+        if ($money >= $sumTransfer) {
+    try {
+        $pdo->beginTransaction();
+        $sql = 'UPDATE accounts
+                SET money = money - :sumTransfer
+                WHERE id = :id';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute(['sumTransfer' => $sumTransfer, 'id' => $_SESSION['id']]);
+
+        $sql = 'UPDATE accounts
+                SET money = money + :sumTransfer
+                WHERE id = :id';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute(['sumTransfer' => $sumTransfer, 'id' => $recipientTransferId]);
+        $pdo->commit();
+        echo json_encode(['ok' => true]);
+    } catch (PDOException $error) {
+        $pdo->rollBack();
+        echo json_encode(['ok' => false, 'message' => $error], JSON_UNESCAPED_UNICODE);
+    }
+} else {
+    echo json_encode(['ok' => false]);
+}
     } 
 
     function getSumFrom($recipient, $sum)
