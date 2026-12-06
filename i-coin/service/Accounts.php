@@ -7,92 +7,107 @@ if (file_exists($path)) {
 
 class Account
 {
-    static protected $typeAcc = 'обычный';
-    protected static $counter = 0;
-    function __construct(public $owner, protected $email, protected $password, protected int $money = 0)
+    private const initialBonus = 10;
+    public static function register(PDO $pdo, array $post): array
     {
-        $this->money += 10; //бонус
-    }
-
-    public function printMoney () {
-        return $this->money . '$';
-    }
-
-    public function Welcome() {
-        return "Добро пожаловать, {$this->owner}, в I-COIN желаем успешных торгов, роста капитала просто удачи. <br>
-        Начислили вам приветсвенный бонус 10$, теперь у вас {$this->printMoney()}. Номер вашего аккаунта: {$this->id} Тип аккаунта: " . static::$typeAcc;
-    }
-
-    public static $bankName = 'i-coin';
-    function getDateNow()
-    {
-        return 'Дата: ' . date('H:i:s Y-m-d');
-    }
-
-    public function sendMoney ($recipient, $sum) {
-        if ($this->money <= $sum) {
-            echo "На Вашем аккаунте ({$this->owner}) недостаточно средств для перевода. Необходимо: {$sum}, доступно: {$this->printMoney()}. Пополните счёт." . "<br/>";
-            return;
-        } 
-        $this->money -= $sum;
-        $recipient->money += $sum;
-        $dateNow = $this->getDateNow();
-        $bankName = self::$bankName;
-        echo "<pre>";
-        echo <<<TEXT
-        Отправлено {$sum}\$
-        С аккаунта "{$this->owner}"
-        На аккаунт "{$recipient->owner}"
-        Остаток: {$this->printMoney()}
-        $dateNow
-        $bankName
-        TEXT;
-        echo "</pre>";
-    } 
-
-    function getSumFrom($recipient, $sum)
-    {
-        if ($sum > $recipient->money) {
-            echo "На аккауте \"{$recipient->ownerWallet}\" недостаточно средств для получение оттуда" . "<br/>";
-            return;
+        $data = self::readForm($post);
+        if (!$data['ok']) {
+            return $data;
         }
-        $recipient->money -= $sum;
-        $this->money += $sum;
-        $dateNow = $this->getDateNow();
-        $bankName = self::$bankName;
-        echo "<pre>";
-        echo <<<TEXT
-        Получено {$sum}\$
-        C аккаунта "{$recipient->owner}"
-        На аккаунт "{$this->owner}"
-        Остаток: {$this->printMoney()}
-        $dateNow
-        $bankName
-        TEXT;
-        echo "</pre>";
+
+        try {
+            $id = self::save($pdo, $data);
+        } catch (PDOException $error) {
+            if ($error->errorInfo[1] === 1062) {
+                $message = 'Такая почта уже зарегана';
+            } else {
+                $message = 'Не удалось создать счёт';
+            }
+            return ['ok' => false, 'message' => $message];
+        }
+
+        if ($data['displayBalance']) {
+            $balanceText = 'виден всем пользователям';
+        } else {
+            $balanceText = 'не виден никому кроме вас';
+        }
+
+        $message = "Добро пожаловать, {$data['owner']}, в I-COIN. Желаем успешных торгов, роста капитала просто удачи. <br>
+                    Начислили вам приветсвенный бонус 10$, теперь у вас 10$. Тип аккаунта: {$data['nameTypeAcc']}, ваш id: $id, ваш баланс $balanceText.";
+        return [
+            'ok' => true,
+            'id' => $id,
+            'owner' => $data['owner'],
+            'message' => $message
+        ];
     }
 
-    function accountBalance()
+    private static function save(PDO $pdo, array $data): string
     {
-        echo "на счёте {$this->owner} {$this->printMoney()}" . "<br/>";
+        $sql = 'INSERT INTO accounts (owner, email, password, money, isUsualType, displayBalance)
+                VALUES (:owner, :email, :password, :money, :isUsualType, :displayBalance)';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            'owner' => $data['owner'],
+            'email' => $data['email'],
+            'password' => $data['passwordHash'],
+            'money' => self::initialBonus,
+            'isUsualType' => $data['isUsualType'],
+            'displayBalance' => $data['displayBalance'],
+        ]);
+
+        return $pdo->lastInsertId();
     }
 
-}
+    private static function readForm(array $post): array
+    {
+        if (
+            !isset(
+            $post['owner'],
+            $post['email'],
+            $post['password'],
+            $post['type']
+        )
+            && $post['owner'] === ''
+            && $post['email'] === ''
+            && $post['password'] === ''
+            && $post['type'] === ''
+        ) {
+            return ['ok' => false, 'message' => 'недостаточно данных'];
+        }
 
-class SavingsAccount extends Account {
-    static protected $typeAcc = 'сберегательный';
-    function addPracent ($pracent) {
-        $this->money *= 1 + $pracent/100;
-        echo "На счёт {$this->owner} добавлено $pracent процент(а), на счету {$this->printMoney()}"  . "<br/>";
+        $owner = trim($post['owner']);
+        $email = trim($post['email']);
+        $passwordHash = password_hash($post['password'], PASSWORD_DEFAULT);
+        $typeAcc = $post['type'];
+
+        if (isset($post['displayBalance'])) {
+            $displayBalance = 1;
+        } else {
+            $displayBalance = 0;
+        }
+
+        if ($typeAcc === 'savings') {
+            $isUsualType = 0;
+            $nameTypeAcc = 'сберегающий';
+        } else if ($typeAcc === 'usual') {
+            $isUsualType = 1;
+            $nameTypeAcc = 'обычный';
+        } else {
+            return [
+                'ok' => false,
+                'message' => 'неизвестный тип аккаунта'
+            ];
+        }
+
+        return [
+            'ok' => true,
+            'owner' => $owner,
+            'email' => $email,
+            'passwordHash' => $passwordHash,
+            'isUsualType' => $isUsualType,
+            'displayBalance' => $displayBalance,
+            'nameTypeAcc' => $nameTypeAcc,
+        ];
     }
 }
-
-// $userId_1 = new Account('Derbugov Ivan', 500);
-// $userId_1->accountBalance();
-
-// $userId_2 = new Account('Indi Romeo', 600);
-// $userId_2->accountBalance();
-// $userId_2->sendMoney($userId_1, 50);
-
-// $userId_3 = new SavingsAccount('Petrov Petr', 100);
-// $userId_3->addPracent(3);
