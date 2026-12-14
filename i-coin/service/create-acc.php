@@ -9,42 +9,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/learn-php/i-coin/service/db.php';
 
 session_start();
 
-const welcomeBonus = 10;
 
-if (
-    isset(
-    $_POST['owner'],
-    $_POST['email'],
-    $_POST['password'],
-    $_POST['type']
-    )
-    && $_POST['owner'] !== ''
-    && $_POST['email'] !== ''
-    && $_POST['password'] !== ''
-    && $_POST['type'] !== ''
-) {
-    $owner = trim($_POST['owner']);
-    $email = trim($_POST['email']);
-    $passwordHash = password_hash($_POST['password'], PASSWORD_DEFAULT);
-    $typeAcc = $_POST['type'];
-    if (isset($_POST['displayBalance'])) {//а если не отмечали - то и не будет его
-        $displayBalance = 1;
-    } else {
-        $displayBalance = 0;
-    }
-
-    if ($typeAcc === 'savings') {
-        $isUsualType = 0;
-        $nameTypeAcc = 'сберегающий';
-    } else if ($typeAcc === 'usual') {
-        $isUsualType = 1;
-        $nameTypeAcc = 'обычный';
-    } else {
-        echo json_encode([
-            'ok' => false,
-            'message' => 'неизвестный тип аккаунта'
-        ]);
-    }
 
     try {
         $sql = 'INSERT INTO accounts (owner, email, password, money, isUsualType, displayBalance)
@@ -81,4 +46,3 @@ if (
             'message' => $message
         ]);
     }
-}

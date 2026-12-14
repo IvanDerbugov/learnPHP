@@ -67,12 +67,12 @@ class Account
             $post['email'],
             $post['password'],
             $post['type']
-        )
-            && $post['owner'] === ''
-            && $post['email'] === ''
-            && $post['password'] === ''
-            && $post['type'] === ''
-        ) {
+            )
+            || trim($post['owner']) === ''
+            || trim($post['email']) === ''
+            || $post['password'] === ''
+            || $post['type'] === ''
+            ) {
             return ['ok' => false, 'message' => 'недостаточно данных'];
         }
 
