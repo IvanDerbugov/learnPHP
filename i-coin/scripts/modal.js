@@ -99,7 +99,7 @@ formCreateAcc.addEventListener("submit", (e) => {
       }
       document.getElementById('message').innerHTML = `<h2>${result.message}</h2>`;
     })
-    .catch((error) => {
+    .catch(() => {
       document.getElementById('message').innerHTML = `<h2>${result.message}</h2>`;
     })
     .finally(() => {

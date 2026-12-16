@@ -6,43 +6,17 @@ if (file_exists($path)) {
     echo 'error-config.php НЕ НАЙДЕН!' . "<br/>";
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/learn-php/i-coin/service/db.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/learn-php/i-coin/service/Accounts.php';
 
 session_start();
 
+$addAcc = Account::register($pdo, $_POST);
 
-
-    try {
-        $sql = 'INSERT INTO accounts (owner, email, password, money, isUsualType, displayBalance)
-            VALUES (:owner, :email, :password, :money, :isUsualType, :displayBalance)';
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([
-            'owner' => $owner,
-            'email' => $email,
-            'password' => $passwordHash,
-            'money' => welcomeBonus, //приветственныый бонус
-            'isUsualType' => $isUsualType,
-            'displayBalance' => $displayBalance
-        ]);
-        $_SESSION['id'] = $pdo->lastInsertId();
-        $_SESSION['owner'] = $owner;
-        $id = $id = $pdo->lastInsertId();
-        if ($displayBalance) {
-            $messageDisplayBalance = 'виден всем пользователям';
-        } else $messageDisplayBalance = 'не виден никому кроме вас';
-        $_SESSION['message'] = "Добро пожаловать, $owner, в I-COIN. Желаем успешных торгов, роста капитала просто удачи. <br>
-                            Начислили вам приветсвенный бонус 10$, теперь у вас 10$. Тип аккаунта: $nameTypeAcc, ваш id: $id, ваш баланс $messageDisplayBalance.";
-        echo json_encode([
-            'ok' => true,
-        ], JSON_UNESCAPED_UNICODE);
-    } catch (PDOException $error) {
-        //не уникальное значение почты
-        if ($error->errorInfo[1] === 1062) {
-            $message = 'Такая почта уже зарегана';
-        } else {
-            $message = 'Не удалось создать счёт';
-        }
-        echo json_encode([
-            'ok' => false,
-            'message' => $message
-        ]);
-    }
+if ($addAcc['ok']) {
+    $_SESSION['id'] = $addAcc['id'];
+    $_SESSION['owner'] = $addAcc['owner'];
+    $_SESSION['message'] = $addAcc['message'];
+    echo json_encode(['ok' => true]);
+} else {
+    echo json_encode(['ok' => false, 'message' => $addAcc['message']]);
+}

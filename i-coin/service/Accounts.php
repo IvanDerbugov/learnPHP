@@ -18,6 +18,7 @@ class Account
         try {
             $id = self::save($pdo, $data);
         } catch (PDOException $error) {
+            $message = '';
             if ($error->errorInfo[1] === 1062) {
                 $message = 'Такая почта уже зарегана';
             } else {
@@ -32,8 +33,9 @@ class Account
             $balanceText = 'не виден никому кроме вас';
         }
 
+        $bonus = self::initialBonus;
         $message = "Добро пожаловать, {$data['owner']}, в I-COIN. Желаем успешных торгов, роста капитала просто удачи. <br>
-                    Начислили вам приветсвенный бонус 10$, теперь у вас 10$. Тип аккаунта: {$data['nameTypeAcc']}, ваш id: $id, ваш баланс $balanceText.";
+                    Начислили вам приветсвенный бонус {$bonus}$, теперь у вас {$bonus}$. Тип аккаунта: {$data['nameTypeAcc']}, ваш id: $id, ваш баланс $balanceText.";
         return [
             'ok' => true,
             'id' => $id,
