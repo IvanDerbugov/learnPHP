@@ -10,13 +10,13 @@ class Account
     private const initialBonus = 10;
     public static function register(PDO $pdo, array $post): array
     {
-        $data = self::readForm($post);
-        if (!$data['ok']) {
+        $data = self::readFormRegistration($post);
+        if ($data['ok'] === false) {
             return $data;
         }
 
         try {
-            $id = self::save($pdo, $data);
+            $id = self::saveNewAcc($pdo, $data);
         } catch (PDOException $error) {
             $message = '';
             if ($error->errorInfo[1] === 1062) {
@@ -44,7 +44,7 @@ class Account
         ];
     }
 
-    private static function save(PDO $pdo, array $data): string
+    private static function saveNewAcc(PDO $pdo, array $data): string
     {
         $sql = 'INSERT INTO accounts (owner, email, password, money, isUsualType, displayBalance)
                 VALUES (:owner, :email, :password, :money, :isUsualType, :displayBalance)';
@@ -61,7 +61,7 @@ class Account
         return $pdo->lastInsertId();
     }
 
-    private static function readForm(array $post): array
+    private static function readFormRegistration(array $post): array
     {
         if (
             !isset(
@@ -69,12 +69,12 @@ class Account
             $post['email'],
             $post['password'],
             $post['type']
-            )
+        )
             || trim($post['owner']) === ''
             || trim($post['email']) === ''
             || $post['password'] === ''
             || $post['type'] === ''
-            ) {
+        ) {
             return ['ok' => false, 'message' => 'недостаточно данных'];
         }
 
@@ -111,5 +111,68 @@ class Account
             'displayBalance' => $displayBalance,
             'nameTypeAcc' => $nameTypeAcc,
         ];
+    }
+
+
+    public static function signIn(PDO $pdo, array $post): array
+    {
+        $data = self::readFormSignIn($post);
+        if ($data['ok'] === false) {
+            return $data;
+        }
+
+        try {
+            $singInBool = self::checkDataSignIn($pdo, $data);
+        } catch (PDOException $error) {
+            return ['ok' => false, 'message' => 'вход не выполнен, неверная почта или пароль'];
+        }
+    }
+
+    private static function readFormSignIn(array $post): array
+    {
+        if (
+            !isset(
+            $post['email'],
+            $post['password']
+        )
+            || trim($post['email']) === ''
+        ) {
+            return ['ok' => false, 'message' => 'недостаточно данных'];
+        }
+
+        $email = trim($post['email']);
+        $password = trim($post['password']);
+
+        return [
+            'ok' => true,
+            'email' => $email,
+            'password' => $password,
+            'message' => 'вход выполнен',
+        ];
+    }
+
+    private static function checkDataSignIn(PDO $pdo, array $data): bool
+    {
+        $sql =
+            'SELECT id, owner, email, password
+            FROM accounts
+            WHERE email = :email';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute(['email' => $data['email']]);
+        $account = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$account || !password_verify($data['password'], $account['password'])) {
+            echo json_encode([
+                'ok' => false,
+                'message' => 'Неверная почта или пароль'
+            ]);
+            return false;
+        }
+
+        echo json_encode([
+            'ok' => true,
+            'message' => 'Вход выполнен'
+        ]);
+        return true;
     }
 }
