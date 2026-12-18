@@ -78,8 +78,9 @@ formLogin.addEventListener("submit", (e) => {
         location.reload();
       }, 1000);
       return;
+    } else {
+      loginFormMessage.textContent = `${result.message}`;
     }
-    loginFormMessage.textContent = `${result.message}`;
   })
 });
 

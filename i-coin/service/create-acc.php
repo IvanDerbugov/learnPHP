@@ -10,7 +10,7 @@ require_once $_SERVER['DOCUMENT_ROOT'] . '/learn-php/i-coin/service/Accounts.php
 
 session_start();
 
-$addAcc = Account::register($pdo, $_POST);
+$addAcc = Accounts::register($pdo, $_POST);
 
 if ($addAcc['ok']) {
     $_SESSION['id'] = $addAcc['id'];

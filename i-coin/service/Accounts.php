@@ -5,7 +5,7 @@ if (file_exists($path)) {
 } else
     echo 'error-config.php НЕ НАЙДЕН!' . "<br/>";
 
-class Account
+class Accounts
 {
     private const initialBonus = 10;
     public static function register(PDO $pdo, array $post): array
@@ -117,14 +117,16 @@ class Account
     public static function signIn(PDO $pdo, array $post): array
     {
         $data = self::readFormSignIn($post);
+
         if ($data['ok'] === false) {
             return $data;
         }
 
         try {
-            $singInBool = self::checkDataSignIn($pdo, $data);
+            $successSingIn = self::checkDataSignIn($pdo, $data);
+            return $successSingIn;
         } catch (PDOException $error) {
-            return ['ok' => false, 'message' => 'вход не выполнен, неверная почта или пароль'];
+            return ['ok' => false, 'message' => 'ошибка сервера, попробуйте позже'];
         }
     }
 
@@ -141,17 +143,17 @@ class Account
         }
 
         $email = trim($post['email']);
-        $password = trim($post['password']);
+        $password = $post['password'];
 
         return [
             'ok' => true,
             'email' => $email,
             'password' => $password,
-            'message' => 'вход выполнен',
+            'message' => 'данных достаточно, идём дальше',
         ];
     }
 
-    private static function checkDataSignIn(PDO $pdo, array $data): bool
+    private static function checkDataSignIn(PDO $pdo, array $data): array
     {
         $sql =
             'SELECT id, owner, email, password
@@ -162,17 +164,17 @@ class Account
         $account = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$account || !password_verify($data['password'], $account['password'])) {
-            echo json_encode([
+            return [
                 'ok' => false,
                 'message' => 'Неверная почта или пароль'
-            ]);
-            return false;
+            ];
         }
 
-        echo json_encode([
+        return [
             'ok' => true,
+            'id' => $account['id'],
+            'owner' => $account['owner'],
             'message' => 'Вход выполнен'
-        ]);
-        return true;
+        ];
     }
 }
