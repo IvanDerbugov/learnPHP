@@ -12,7 +12,8 @@ session_start();
 
 $addAcc = Accounts::register($pdo, $_POST);
 
-if ($addAcc['ok']) {
+if ($addAcc['ok'] === true) {
+    session_regenerate_id(true);
     $_SESSION['id'] = $addAcc['id'];
     $_SESSION['owner'] = $addAcc['owner'];
     $_SESSION['message'] = $addAcc['message'];

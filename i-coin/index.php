@@ -38,7 +38,7 @@ if (isset($_SESSION['id'])) {
                 <? $_SESSION['message'] = '' ?>
             <? }
             if (isset($_SESSION['owner'])) { ?>
-                <h2>Добро пожаловать, <?= $_SESSION['owner'] ?>!</h2>
+                <h2>Добро пожаловать, <?= htmlspecialchars($_SESSION['owner'] )?>!</h2>
             <? } ?>
         </div>
 
@@ -54,7 +54,7 @@ if (isset($_SESSION['id'])) {
                             if ($_SESSION['id'] == $user['id']) {
                                 continue;
                             } ?>
-                            <?= "<option value='{$user['id']}'> {$user['owner']} - {$user['id']} </option>" ?>
+                            <?= "<option value='{$user['id']}'>" . htmlspecialchars($user['owner']) . " - {$user['id']} </option>" ?>
                         <? } ?>
                     </select>
                 </div>
@@ -76,7 +76,7 @@ if (isset($_SESSION['id'])) {
                         <p>От:</p>
                         <select name="getMoneyFrom">
                             <? foreach ($haveAccessTo as $user) {
-                                echo "<option value='{$user['owner_id']}'>{$user['owner']}-{$user['owner_id']}</option>";
+                                echo "<option value='{$user['owner_id']}'>" . htmlspecialchars($user['owner']) . " - {$user['owner_id']}</option>";
                             } ?>
                         </select>
                     </div>

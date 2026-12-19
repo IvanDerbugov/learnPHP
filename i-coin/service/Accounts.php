@@ -34,7 +34,7 @@ class Accounts
         }
 
         $bonus = self::initialBonus;
-        $message = "Добро пожаловать, {$data['owner']}, в I-COIN. Желаем успешных торгов, роста капитала просто удачи. <br>
+        $message = "Добро пожаловать, " . htmlspecialchars($data['owner']) . ", в I-COIN. Желаем успешных торгов, роста капитала просто удачи. <br>
                     Начислили вам приветсвенный бонус {$bonus}$, теперь у вас {$bonus}$. Тип аккаунта: {$data['nameTypeAcc']}, ваш id: $id, ваш баланс $balanceText.";
         return [
             'ok' => true,
@@ -42,23 +42,6 @@ class Accounts
             'owner' => $data['owner'],
             'message' => $message
         ];
-    }
-
-    private static function saveNewAcc(PDO $pdo, array $data): string
-    {
-        $sql = 'INSERT INTO accounts (owner, email, password, money, isUsualType, displayBalance)
-                VALUES (:owner, :email, :password, :money, :isUsualType, :displayBalance)';
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([
-            'owner' => $data['owner'],
-            'email' => $data['email'],
-            'password' => $data['passwordHash'],
-            'money' => self::initialBonus,
-            'isUsualType' => $data['isUsualType'],
-            'displayBalance' => $data['displayBalance'],
-        ]);
-
-        return $pdo->lastInsertId();
     }
 
     private static function readFormRegistration(array $post): array
@@ -78,8 +61,16 @@ class Accounts
             return ['ok' => false, 'message' => 'недостаточно данных'];
         }
 
-        $owner = trim($post['owner']);
-        $email = trim($post['email']);
+        $owner = trim(
+            htmlspecialchars(
+                $post['owner']
+            )
+        );
+        $email = trim(
+            htmlspecialchars(
+                $post['email']
+            )
+        );
         $passwordHash = password_hash($post['password'], PASSWORD_DEFAULT);
         $typeAcc = $post['type'];
 
@@ -111,6 +102,23 @@ class Accounts
             'displayBalance' => $displayBalance,
             'nameTypeAcc' => $nameTypeAcc,
         ];
+    }
+    private static function saveNewAcc(PDO $pdo, array $data): string
+    {
+        $sql = 'INSERT INTO accounts (owner, email, password, money, isUsualType, displayBalance)
+                VALUES (:owner, :email, :password, :money, :isUsualType, :displayBalance)';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            'owner' => $data['owner'],
+            'email' => $data['email'],
+            'password' => $data['passwordHash'],
+            'money' => self::initialBonus,
+            'isUsualType' => $data['isUsualType'],
+            'displayBalance' => $data['displayBalance'],
+        ]);
+
+        // TODO а что если в момент кто-то зарегает ещё один акк и последний id будет не наш?
+        return $pdo->lastInsertId();
     }
 
 

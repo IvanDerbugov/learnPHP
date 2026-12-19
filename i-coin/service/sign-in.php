@@ -13,6 +13,7 @@ session_start();
 $signIn = Accounts::signIn($pdo, $_POST);
 
 if ($signIn['ok'] === true) {
+    session_regenerate_id(true);
     $_SESSION['id'] = $signIn['id'];
     $_SESSION['owner'] = $signIn['owner'];
     echo json_encode(['ok' => true, 'message' => $signIn['message']]);

@@ -52,11 +52,10 @@ if (isset($_SESSION['id'])) {
                     <div class="flex" style="justify-content: start">
                         <input name="<?= $user['id'] ?>" id="<?= $user['id'] ?>" <?= in_array($user['id'], $usersDelegate) ? 'checked' : '' ?> type="checkbox">
                         <label for="<?= $user['id'] ?>">
-                            <?= $user['owner'] . '-' . $user['id'] ?>
+                            <?= htmlspecialchars($user['owner']) . '-' . $user['id'] ?>
                         </label>
                     </div>
-                <? }
-                ; ?>
+                <? } ?>
             </div>
             <br>
 
