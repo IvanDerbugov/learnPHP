@@ -185,4 +185,30 @@ class Accounts
             'message' => 'Вход выполнен'
         ];
     }
+
+    private static function changePassword(PDO $pdo, array $post): array
+    {
+        $data = self::readFormChangePassword($post);
+        if ($data['ok'] === false) {
+            return $data;
+        }
+    }
+
+    private static function readFormChangePassword(array $post): array
+    {
+        if (
+            !isset(
+            $post['oldPassword'],
+            $post['newPassword'],
+            $post['checkNewPassword']
+        )
+            || $post['oldPassword'] === ''
+            || $post['newPassword'] === ''
+            || $post['checkNewPassword'] === ''
+        ) {
+            return ['ok' => false, 'message' => 'недостаточно данных'];
+        }
+
+        
+    }
 }
