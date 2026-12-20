@@ -186,11 +186,18 @@ class Accounts
         ];
     }
 
-    private static function changePassword(PDO $pdo, array $post): array
+    public static function changePassword(PDO $pdo, array $post): array
     {
         $data = self::readFormChangePassword($post);
         if ($data['ok'] === false) {
             return $data;
+        }
+
+        try {
+            $resust = self::changePasswordInDB($pdo, $data);
+            return $resust;
+        } catch (PDOException $error) {
+            return ['ok' => false, 'message' => $error];
         }
     }
 
@@ -209,6 +216,41 @@ class Accounts
             return ['ok' => false, 'message' => 'недостаточно данных'];
         }
 
-        
+        $oldPassword = $post['oldPassword'];
+        $newPassword = $post['newPassword'];
+        $checkNewPassword = $post['checkNewPassword'];
+
+        if ($newPassword !== $checkNewPassword) {
+            return ['ok' => false, 'message' => 'пароли не совпадают'];
+        }
+
+        return [
+            'ok' => true,
+            'oldPassword' => $oldPassword,
+            'newPassword' => $newPassword
+        ];
+    }
+
+    private static function changePasswordInDB(PDO $pdo, array $data): array
+    {
+        $sql = 'SELECT password
+            FROM accounts
+            WHERE id = :id';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute(['id' => $_SESSION['id']]);
+        $passwordDB = $stmt->fetchColumn();
+        if (!password_verify($data['oldPassword'], $passwordDB)) {
+            return ['ok' => false, 'message' => 'неверный старый пароль'];
+        }
+
+        $sql = 'UPDATE accounts
+            SET password = :newPassword
+            WHERE id = :id';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([
+            'newPassword' => password_hash($data['newPassword'], PASSWORD_DEFAULT),
+            'id' => $_SESSION['id']
+        ]);
+        return ['ok' => true, 'message' => 'пароль успешно сменён'];
     }
 }
