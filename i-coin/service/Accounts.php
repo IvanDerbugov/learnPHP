@@ -186,6 +186,7 @@ class Accounts
         ];
     }
 
+
     public static function changePassword(PDO $pdo, array $post): array
     {
         $data = self::readFormChangePassword($post);
@@ -252,5 +253,16 @@ class Accounts
             'id' => $_SESSION['id']
         ]);
         return ['ok' => true, 'message' => 'пароль успешно сменён'];
+    }
+
+
+    public static function getDisplayBalance(PDO $pdo, int $id): bool
+    {
+        $sql = 'SELECT displayBalance
+                FROM accounts
+                WHERE id = :id';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute(['id' => $id]);
+        return $stmt->fetchColumn();
     }
 }

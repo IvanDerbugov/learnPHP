@@ -9,12 +9,12 @@ session_start();
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/learn-php/i-coin/service/db.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/learn-php/i-coin/service/methodsMoney/getBalanceFromId.php';
-require_once $_SERVER['DOCUMENT_ROOT'] . '/learn-php/i-coin/service/displayBalance.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/learn-php/i-coin/service/Accounts.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/learn-php/i-coin/service/methodsMoney/getUsers.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/learn-php/i-coin/service/methodsMoney/delegatedWhom.php';
 if (isset($_SESSION['id'])) {
     $money = getBalance($pdo, (int) $_SESSION['id']);
-    $displayBalance = displayBalance($pdo, (int) $_SESSION['id']);
+    $displayBalance = Accounts::getDisplayBalance($pdo, (int) $_SESSION['id']);
 }
 ?>
 
