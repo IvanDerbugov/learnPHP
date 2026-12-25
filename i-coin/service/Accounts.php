@@ -276,7 +276,7 @@ class Accounts
             ];
         }
         $displayBalance = $post['displayBalance'];
-        if ($displayBalance !== '1' || $displayBalance !== '0') {
+        if ($displayBalance !== '1' && $displayBalance !== '0') {
             return [
                 'ok' => false,
                 'message' => 'некоректное значение $displayBalance'
@@ -284,12 +284,12 @@ class Accounts
         }
 
         try {
-        $sql = 'UPDATE accounts
+            $sql = 'UPDATE accounts
                 SET displayBalance = :displayBalance
                 WHERE id = :id';
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute(['displayBalance' => $displayBalance, 'id' => $id]);
-        return ['ok' => true, 'message' => 'обновлено'];
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute(['displayBalance' => $displayBalance, 'id' => $id]);
+            return ['ok' => true, 'message' => 'обновлено'];
         } catch (PDOException $error) {
             return ['ok' => false, 'message' => $error];
         }
