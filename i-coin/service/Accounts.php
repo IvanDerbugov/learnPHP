@@ -266,7 +266,6 @@ class Accounts
         return $stmt->fetchColumn();
     }
 
-    // todo зачем типизация в параметрах, нужно ли разделять на отдельные методы небольшие методы
     public static function setDisplayBalance(PDO $pdo, array $post, int $id): array
     {
         if (!isset($post['displayBalance'])) {
@@ -291,7 +290,8 @@ class Accounts
             $stmt->execute(['displayBalance' => $displayBalance, 'id' => $id]);
             return ['ok' => true, 'message' => 'обновлено'];
         } catch (PDOException $error) {
-            return ['ok' => false, 'message' => $error];
+            error_log($error->getMessage());
+            return ['ok' => false, 'message' => 'ошибка соединения с базой данных'];
         }
     }
 }
